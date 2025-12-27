@@ -2,52 +2,85 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>3D UI Demo</title>
+<title>3D Homepage UI</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
+* {
+    box-sizing: border-box;
+}
+
 body {
     margin: 0;
     height: 100vh;
-    background: radial-gradient(circle at top, #1a1a2e, #000);
+    background: radial-gradient(circle at top, #1b1f3b, #050510);
     display: flex;
     justify-content: center;
     align-items: center;
-    font-family: Arial, sans-serif;
+    font-family: system-ui, Arial, sans-serif;
     overflow: hidden;
 }
 
 /* Scene */
 .scene {
-    perspective: 1000px;
+    perspective: 1200px;
 }
 
 /* Card */
-.card {
-    width: 300px;
-    height: 200px;
-    background: linear-gradient(135deg, #4facfe, #00f2fe);
-    border-radius: 20px;
-    box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+.home {
+    width: 340px;
+    max-width: 90vw;
+    padding: 30px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #5f9cff, #6ef3ff);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6);
     transform-style: preserve-3d;
     transition: transform 0.15s ease-out;
+    text-align: center;
+}
+
+/* 3D Layers */
+.home h1 {
+    margin: 0;
+    color: white;
+    font-size: 32px;
+    transform: translateZ(45px);
+}
+
+.home p {
+    color: #f0f8ff;
+    margin: 12px 0 28px;
+    transform: translateZ(30px);
+}
+
+/* Buttons */
+.buttons {
     display: flex;
+    gap: 14px;
     justify-content: center;
-    align-items: center;
-}
-
-/* Content */
-.card h1 {
-    color: white;
     transform: translateZ(40px);
-    text-shadow: 0 10px 20px rgba(0,0,0,0.4);
 }
 
-.card p {
-    position: absolute;
-    bottom: 30px;
-    color: white;
-    font-size: 14px;
+button {
+    border: none;
+    padding: 14px 20px;
+    border-radius: 14px;
+    font-size: 15px;
+    cursor: pointer;
+    background: white;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+    transition: transform 0.2s;
+}
+
+button:active {
+    transform: scale(0.95);
+}
+
+/* Footer text */
+.footer {
+    margin-top: 25px;
+    font-size: 13px;
+    color: #eef;
     transform: translateZ(25px);
 }
 </style>
@@ -56,28 +89,75 @@ body {
 <body>
 
 <div class="scene">
-    <div class="card" id="card">
-        <h1>3D UI</h1>
-        <p>Move your mouse</p>
+    <div class="home" id="card">
+        <h1>Welcome</h1>
+        <p>Your 3D interactive homepage</p>
+
+        <div class="buttons">
+            <button>Explore</button>
+            <button>Login</button>
+        </div>
+
+        <div class="footer">Touch • Tilt • Click</div>
     </div>
 </div>
 
 <script>
 const card = document.getElementById("card");
 
-document.addEventListener("mousemove", (e) => {
-    const x = (window.innerWidth / 2 - e.clientX) / 20;
-    const y = (window.innerHeight / 2 - e.clientY) / 20;
+let currentX = 0;
+let currentY = 0;
 
+/* MOUSE (PC) */
+document.addEventListener("mousemove", e => {
+    const x = (window.innerWidth / 2 - e.clientX) / 18;
+    const y = (window.innerHeight / 2 - e.clientY) / 18;
+    currentX = y;
+    currentY = -x;
+    applyTransform();
+});
+
+/* TOUCH (MOBILE) */
+let startX = 0;
+let startY = 0;
+
+document.addEventListener("touchstart", e => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+});
+
+document.addEventListener("touchmove", e => {
+    const dx = e.touches[0].clientX - startX;
+    const dy = e.touches[0].clientY - startY;
+
+    currentX = dy / 10;
+    currentY = -dx / 10;
+    applyTransform();
+});
+
+/* GYROSCOPE (MOBILE TILT) */
+window.addEventListener("deviceorientation", e => {
+    if (e.beta === null) return;
+    currentX = e.beta / 6;
+    currentY = e.gamma / 6;
+    applyTransform();
+});
+
+/* APPLY */
+function applyTransform() {
     card.style.transform = `
-        rotateY(${x}deg)
-        rotateX(${y}deg)
+        rotateX(${currentX}deg)
+        rotateY(${currentY}deg)
     `;
-});
+}
 
-document.addEventListener("mouseleave", () => {
+/* RESET */
+document.addEventListener("mouseleave", reset);
+document.addEventListener("touchend", reset);
+
+function reset() {
     card.style.transform = "rotateX(0deg) rotateY(0deg)";
-});
+}
 </script>
 
 </body>
